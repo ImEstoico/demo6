@@ -1,29 +1,28 @@
 package com.example.demo6.models.dto;
 
+import java.io.Serializable;
+
 import com.example.demo6.repositories.entity.Cliente;
 import com.example.demo6.repositories.entity.Cuenta;
+
 import lombok.Data;
 import lombok.ToString;
-
-import java.io.Serial;
-import java.io.Serializable;
 
 @Data
 public class CuentaDTO implements Serializable {
 
-    @Serial
     private static final long serialVersionUID = 1L;
     private Long id;
     private String banco;
     private String sucursal;
     private String dc;
     private String numeroCuenta;
-    private Double saldoActual;
+    private float saldoActual;
     @ToString.Exclude
     private ClienteDTO clienteDTO;
 
-    public static CuentaDTO convertToDTO(Cuenta cuenta,
-                                         ClienteDTO clienteDTO) {
+    public static CuentaDTO convertToDTO(Cuenta cuenta, ClienteDTO cliente) {
+
         CuentaDTO cuentaDTO = new CuentaDTO();
         cuentaDTO.setId(cuenta.getId());
         cuentaDTO.setBanco(cuenta.getBanco());
@@ -31,13 +30,13 @@ public class CuentaDTO implements Serializable {
         cuentaDTO.setDc(cuenta.getDc());
         cuentaDTO.setNumeroCuenta(cuenta.getNumeroCuenta());
         cuentaDTO.setSaldoActual(cuenta.getSaldoActual());
-        cuentaDTO.setClienteDTO(clienteDTO);
+        cuentaDTO.setClienteDTO(cliente);
 
         return cuentaDTO;
     }
 
-    public static Cuenta convertToEntity(CuentaDTO cuentaDTO,
-                                         Cliente cliente) {
+    public static Cuenta convertToEntity(CuentaDTO cuentaDTO) {
+
         Cuenta cuenta = new Cuenta();
         cuenta.setId(cuentaDTO.getId());
         cuenta.setBanco(cuentaDTO.getBanco());
@@ -45,10 +44,10 @@ public class CuentaDTO implements Serializable {
         cuenta.setDc(cuentaDTO.getDc());
         cuenta.setNumeroCuenta(cuentaDTO.getNumeroCuenta());
         cuenta.setSaldoActual(cuentaDTO.getSaldoActual());
+
+        Cliente cliente = ClienteDTO.convertToEntity(cuentaDTO.getClienteDTO());
         cuenta.setCliente(cliente);
 
         return cuenta;
     }
 }
-
-

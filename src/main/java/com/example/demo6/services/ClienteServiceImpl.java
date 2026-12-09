@@ -1,71 +1,65 @@
 package com.example.demo6.services;
 
-import com.example.demo6.models.dto.ClienteDTO;
-import com.example.demo6.repositories.dao.ClienteRepository;
-import com.example.demo6.repositories.entity.Cliente;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.example.demo6.models.dto.ClienteDTO;
+import com.example.demo6.repositories.dao.ClienteRepository;
+import com.example.demo6.repositories.entity.Cliente;
 
 @Service
-public class ClienteServiceImpl implements ClienteService{
+public class ClienteServiceImpl implements ClienteService {
+
+    private static final Logger log = LoggerFactory.getLogger(ClienteServiceImpl.class);
 
     @Autowired
     private ClienteRepository clienteRepository;
 
     @Override
     public List<ClienteDTO> findAll() {
-        List<ClienteDTO> listaClientesDTO = new ArrayList<ClienteDTO>();
-        List <Cliente> listaClientes = clienteRepository.findAll();
-        for (Cliente cliente : listaClientes) {
-            ClienteDTO clienteDTO = ClienteDTO.convertToDTO(cliente);
-            listaClientesDTO.add(clienteDTO);
-        }
+        log.info("ClienteServiceImpl - findAll: Lista de todos los cliente");
+
+        List<ClienteDTO> listaClientesDTO = clienteRepository.findAll()
+                .stream()
+                .map(p -> ClienteDTO.convertToDTO(p))
+                .collect(Collectors.toList());
 
         return listaClientesDTO;
     }
 
     @Override
     public ClienteDTO findById(ClienteDTO clienteDTO) {
-        Cliente cliente = new Cliente();
-        cliente.setId(clienteDTO.getId());
-        cliente = clienteRepository.findById(cliente);
-        if(cliente!=null) {
-            clienteDTO = ClienteDTO.convertToDTO(cliente);
+        log.info("ClienteServiceImpl - findById: Buscar cliente por id: " + clienteDTO.getId());
+
+        Optional<Cliente> cliente = clienteRepository.findById(clienteDTO.getId());
+        if (cliente.isPresent()) {
+            clienteDTO = ClienteDTO.convertToDTO(cliente.get());
             return clienteDTO;
-        }else {
+        } else {
             return null;
         }
     }
 
     @Override
     public void save(ClienteDTO clienteDTO) {
+        log.info("ClienteServiceImpl - save: Salvamos el cliente: " + clienteDTO.toString());
+
         Cliente cliente = ClienteDTO.convertToEntity(clienteDTO);
         clienteRepository.save(cliente);
     }
 
     @Override
     public void delete(ClienteDTO clienteDTO) {
+        log.info("ClienteServiceImpl - delete: Borramos el cliente: " + clienteDTO.getId());
+
         Cliente cliente = new Cliente();
         cliente.setId(clienteDTO.getId());
         clienteRepository.delete(cliente);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

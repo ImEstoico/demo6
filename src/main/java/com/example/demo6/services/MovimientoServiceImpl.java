@@ -28,8 +28,8 @@ public class MovimientoServiceImpl implements MovimientoService {
         cuenta.setId(cuentaDTO.getId());
         List<MovimientoDTO> listaMovimientosDTO = new ArrayList<MovimientoDTO>();
         for (Movimiento movimiento : movimientoRepository.findAllByCuenta(cuenta)) {
-            Cuenta origen = cuentaRepository.findById(movimiento.getCuentaOrigen()); //cuentas del mismo cliente
-            Cuenta destino = cuentaRepository.findById(movimiento.getCuentaDestino()); //cuentas del mismo cliente
+            Cuenta origen = cuentaRepository.findById(movimiento.getCuentaOrigen().getId()).orElse(null); //cuentas del mismo cliente
+            Cuenta destino = cuentaRepository.findById(movimiento.getCuentaDestino().getId()).orElse(null); //cuentas del mismo cliente
             CuentaDTO origenDTO = CuentaDTO.convertToDTO(origen, cuentaDTO.getClienteDTO());
             CuentaDTO destinoDTO = CuentaDTO.convertToDTO(destino, cuentaDTO.getClienteDTO());
             listaMovimientosDTO.add(MovimientoDTO.convertToDTO(movimiento, origenDTO, destinoDTO));
@@ -54,12 +54,8 @@ public class MovimientoServiceImpl implements MovimientoService {
             return "Indique un importe de transferencia correcto";
         }
 
-        Cuenta origen = new Cuenta();
-        origen.setId(idOrigen);
-        origen = cuentaRepository.findById(origen);
-        Cuenta destino = new Cuenta();
-        destino.setId(idDestino);
-        destino = cuentaRepository.findById(destino);
+        Cuenta origen = cuentaRepository.findById(idOrigen).orElse(null);
+        Cuenta destino = cuentaRepository.findById(idDestino).orElse(null);
 
         if (!origen.getCliente().equals(destino.getCliente())) {
             return "Las transferencias se permiten entre cuentas de un mismo cliente";
@@ -68,8 +64,8 @@ public class MovimientoServiceImpl implements MovimientoService {
             return "El saldo de la cuenta de origen es insuficiente para realizar la transferencia";
         }
 
-        origen.setSaldoActual(origen.getSaldoActual() - importe);
-        destino.setSaldoActual(destino.getSaldoActual() + importe);
+        origen.setSaldoActual((float) (origen.getSaldoActual() - importe));
+        destino.setSaldoActual((float) (destino.getSaldoActual() + importe));
         cuentaRepository.save(origen);
         cuentaRepository.save(destino);
         movimientoDTO.setTipo("Transferencia");

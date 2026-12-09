@@ -41,6 +41,7 @@ public class ClienteController {
     public ModelAndView add() {
         ModelAndView mav = new ModelAndView("clienteform");
         mav.addObject("clienteDTO", new ClienteDTO()); //Añadimos un ClienteDTO vacío
+        mav.addObject("add", true);
 
         return mav;
     }
@@ -59,6 +60,7 @@ public class ClienteController {
         clienteDTO = clienteService.findById(clienteDTO);
         ModelAndView mav = new ModelAndView("clienteform");
         mav.addObject("clienteDTO", clienteDTO);
+        mav.addObject("add", false);
 
         return mav;
     }

@@ -1,57 +1,77 @@
 package com.example.demo6.services;
 
-import com.example.demo6.models.dto.ClienteDTO;
-import com.example.demo6.models.dto.CuentaDTO;
-import com.example.demo6.repositories.dao.CuentaRepository;
-import com.example.demo6.repositories.entity.Cliente;
-import com.example.demo6.repositories.entity.Cuenta;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.example.demo6.models.dto.ClienteDTO;
+import com.example.demo6.models.dto.CuentaDTO;
+import com.example.demo6.repositories.dao.ClienteRepository;
+import com.example.demo6.repositories.dao.CuentaRepository;
+import com.example.demo6.repositories.entity.Cliente;
+import com.example.demo6.repositories.entity.Cuenta;
 
 @Service
 public class CuentaServiceImpl implements CuentaService {
 
+    private static final Logger log = LoggerFactory.getLogger(CuentaServiceImpl.class);
+
     @Autowired
     private CuentaRepository cuentaRepository;
 
+    @Autowired
+    private ClienteRepository clienteRepository;
+
     @Override
     public List<CuentaDTO> findAllByCliente(ClienteDTO clienteDTO) {
-        Cliente cliente = new Cliente();
-        cliente.setId(clienteDTO.getId());
-        List<CuentaDTO> listaCuentasDTO = new ArrayList<CuentaDTO>();
-        List<Cuenta> listaCuentas = cuentaRepository.findAllByCliente(cliente);
-        for (Cuenta cuenta : listaCuentas){
-            CuentaDTO cuentaDTO = CuentaDTO.convertToDTO(cuenta, clienteDTO);
-            listaCuentasDTO.add(cuentaDTO);
-        }
+        log.info("CuentaServiceImpl - findAllByCliente: Lista de todas las cuentas del cliente: "
+                + clienteDTO.getId());
 
-        return listaCuentasDTO;
+        // Obtenemos la lista de cuentas del cliente
+        List<Cuenta> lista = (List<Cuenta>) cuentaRepository.findAllByCliente(clienteDTO.getId());
+        // Creamos una lista de CuentaDTO que será la que devolvamos al controlador
+        List<CuentaDTO> listaResultadoDTO = new ArrayList<CuentaDTO>();
+        // Recorremos la lista de cuentas y las mapeamos a DTO
+        for (int i = 0; i < lista.size(); ++i) {
+            listaResultadoDTO.add(CuentaDTO.convertToDTO(lista.get(i), clienteDTO));
+        }
+        // Devolvemos la lista de DTO's
+        return listaResultadoDTO;
     }
 
     @Override
     public CuentaDTO findById(CuentaDTO cuentaDTO) {
-        Cuenta cuenta = new Cuenta();
-        cuenta.setId(cuentaDTO.getId());
-        cuenta = cuentaRepository.findById(cuenta);
-        return CuentaDTO.convertToDTO(cuenta, cuentaDTO.getClienteDTO());
+        Optional<Cuenta> cuenta = cuentaRepository.findById(cuentaDTO.getId());
+        if (cuenta.isPresent()) {
+            return CuentaDTO.convertToDTO(cuenta.get(), cuentaDTO.getClienteDTO());
+        } else {
+            return null;
+        }
     }
 
     @Override
     public void save(CuentaDTO cuentaDTO) {
+        log.info("CuentaServiceImpl - save: salvamos la cuenta : " + cuentaDTO.toString());
+        Cuenta cuenta = CuentaDTO.convertToEntity(cuentaDTO);
         Cliente cliente = new Cliente();
         cliente.setId(cuentaDTO.getClienteDTO().getId());
-        Cuenta cuenta = CuentaDTO.convertToEntity(cuentaDTO, cliente);
+        cuenta.setCliente(cliente);
         cuentaRepository.save(cuenta);
     }
 
+    /*
+     * Metodo 1 de borrado de un hijo en una relacion 1 a N:
+     * ejecutamos directamente el borrado por medio del id
+     */
     @Override
     public void delete(CuentaDTO cuentaDTO) {
-        Cuenta cuenta = new Cuenta();
-        cuenta.setId(cuentaDTO.getId());
-        cuentaRepository.delete(cuenta);
+        log.info("CuentaServiceImpl - delete: Metodo 1: borramos la cuenta: " + cuentaDTO.toString());
+
+        cuentaRepository.deleteById(cuentaDTO.getId());
     }
 }
-

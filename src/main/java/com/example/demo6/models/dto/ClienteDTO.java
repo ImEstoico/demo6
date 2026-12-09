@@ -1,20 +1,18 @@
 package com.example.demo6.models.dto;
 
-import com.example.demo6.repositories.entity.Cliente;
-import com.example.demo6.repositories.entity.Cuenta;
-import lombok.Data;
-import lombok.ToString;
-
-import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.example.demo6.repositories.entity.Cliente;
+import com.example.demo6.repositories.entity.Cuenta;
+import com.example.demo6.repositories.entity.Recomendacion;
+
+import lombok.Data;
+import lombok.ToString;
 
 @Data
 public class ClienteDTO implements Serializable {
-
-    @Serial
     private static final long serialVersionUID = 1L;
     private Long id;
     private String nif;
@@ -22,20 +20,14 @@ public class ClienteDTO implements Serializable {
     private String apellidos;
     private String claveSeguridad;
     private String email;
-
     @ToString.Exclude
     private RecomendacionDTO recomendacionDTO;
-
-
-
     @ToString.Exclude
-    private List<Cuenta> listaCuentas;
+    private List<CuentaDTO> listaCuentasDTO;
 
-    @ToString.Exclude
-    private List<CuentaDTO> listaCuentasDTO; // y en el constructor: new ArrayList
-
-
+    // Convertir una entidad a un DTO
     public static ClienteDTO convertToDTO(Cliente cliente) {
+
         ClienteDTO clienteDTO = new ClienteDTO();
         clienteDTO.setId(cliente.getId());
         clienteDTO.setNif(cliente.getNif());
@@ -44,45 +36,45 @@ public class ClienteDTO implements Serializable {
         clienteDTO.setClaveSeguridad(cliente.getClaveSeguridad());
         clienteDTO.setEmail(cliente.getEmail());
 
-        clienteDTO.setRecomendacionDTO(RecomendacionDTO.convertToDTO
-                (cliente.getRecomendacion(), clienteDTO));
+        RecomendacionDTO rec = RecomendacionDTO.convertToDTO(cliente.getRecomendacion(), clienteDTO);
+        clienteDTO.setRecomendacionDTO(rec);
 
-
-        // atributos y recomendación, como siempre
-        for (Cuenta cuenta : cliente.getListaCuentas()) {
-            CuentaDTO cuentaDTO = CuentaDTO.convertToDTO(cuenta, clienteDTO);
-            clienteDTO.getListaCuentasDTO().add(cuentaDTO);
+        // Cargamos la lista de cuentas
+        for (int i = 0; i < cliente.getListaCuentas().size(); i++) {
+            CuentaDTO cuentadto = CuentaDTO.convertToDTO(cliente.getListaCuentas().get(i), clienteDTO);
+            clienteDTO.getListaCuentasDTO().add(cuentadto);
         }
 
         return clienteDTO;
     }
 
+    // Convertir un DTO a una entidad
     public static Cliente convertToEntity(ClienteDTO clienteDTO) {
+
         Cliente cliente = new Cliente();
         cliente.setId(clienteDTO.getId());
-        cliente.setNombre(clienteDTO.getNombre());
         cliente.setNif(clienteDTO.getNif());
+        cliente.setNombre(clienteDTO.getNombre());
         cliente.setApellidos(clienteDTO.getApellidos());
         cliente.setClaveSeguridad(clienteDTO.getClaveSeguridad());
         cliente.setEmail(clienteDTO.getEmail());
 
-        cliente.setRecomendacion(RecomendacionDTO.convertToEntity
-                (clienteDTO.getRecomendacionDTO(), cliente));
+        Recomendacion rec = RecomendacionDTO.convertToEntity(clienteDTO.getRecomendacionDTO(), cliente);
+        cliente.setRecomendacion(rec);
 
-
-        // atributos y recomendación, como siempre
-        for (CuentaDTO cuentaDTO : clienteDTO.getListaCuentasDTO()) {
-            Cuenta cuenta = CuentaDTO.convertToEntity(cuentaDTO, cliente);
+        // Cargamos la lista de cuentas
+        for (int i = 0; i < clienteDTO.getListaCuentasDTO().size(); i++) {
+            Cuenta cuenta = CuentaDTO.convertToEntity(clienteDTO.getListaCuentasDTO().get(i));
             cliente.getListaCuentas().add(cuenta);
         }
 
         return cliente;
     }
 
-
+    // Constructor vacio
     public ClienteDTO() {
-            super();
-            this.recomendacionDTO = new RecomendacionDTO();
-        this.listaCuentas = new ArrayList<Cuenta>();
-        }
+        super();
+        this.recomendacionDTO = new RecomendacionDTO();
+        this.listaCuentasDTO = new ArrayList<CuentaDTO>();
     }
+}

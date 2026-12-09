@@ -1,16 +1,25 @@
 package com.example.demo6.repositories.entity;
 
-import jakarta.persistence.*;
-import lombok.Data;
-import lombok.ToString;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import lombok.Data;
+import lombok.ToString;
+
 @Data
 @Entity
-@Table(name="clientes")
+@Table(name = "clientes")
 public class Cliente {
 
     @Id
@@ -22,26 +31,21 @@ public class Cliente {
 
     @Column(name = "nombre")
     private String nombre;
+
     private String apellidos;
 
     @Column(name = "claveseguridad")
     private String claveSeguridad;
+
     private String email;
 
-    @OneToOne(fetch = FetchType.LAZY,cascade = CascadeType.ALL,mappedBy ="cliente")
+    @OneToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL, mappedBy = "cliente")
     @ToString.Exclude
     private Recomendacion recomendacion;
 
-
+    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL, mappedBy = "cliente")
     @ToString.Exclude
     private List<Cuenta> listaCuentas;
-
-    public Cliente() {
-        super();
-        this.recomendacion = new Recomendacion();
-        this.listaCuentas = new ArrayList<Cuenta>();
-    }
-
 
     @Override
     public boolean equals(Object obj) {
@@ -52,12 +56,17 @@ public class Cliente {
         if (getClass() != obj.getClass())
             return false;
         Cliente other = (Cliente) obj;
+        return Objects.equals(id, other.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(id);
+        return Objects.hash(id);
+    }
+
+    public Cliente() {
+        super();
+        this.recomendacion = new Recomendacion();
+        this.listaCuentas = new ArrayList<Cuenta>();
     }
 }
-
-

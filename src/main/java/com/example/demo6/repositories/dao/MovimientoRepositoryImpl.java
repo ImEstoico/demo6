@@ -58,7 +58,7 @@ public class MovimientoRepositoryImpl implements MovimientoRepository {
     public void save(Movimiento movimiento) {
         long id = 1L;
         if (!datos.isEmpty()) {
-            id = datos.getLast().getId() + 1;
+            id = datos.get(datos.size() - 1).getId() + 1;
         }
         movimiento.setId(id);
         datos.add(movimiento);

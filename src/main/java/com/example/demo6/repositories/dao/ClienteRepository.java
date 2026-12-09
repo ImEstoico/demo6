@@ -1,13 +1,13 @@
 package com.example.demo6.repositories.dao;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import jakarta.transaction.Transactional;
 
 import com.example.demo6.repositories.entity.Cliente;
 
-import java.util.List;
+@Repository
+@Transactional
+public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
-public interface ClienteRepository {
-    List<Cliente> findAll();
-    Cliente findById(Cliente cliente);
-    void save(Cliente cliente);
-    void delete(Cliente cliente);
 }

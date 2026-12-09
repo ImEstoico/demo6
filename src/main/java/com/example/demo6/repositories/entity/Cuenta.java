@@ -1,20 +1,39 @@
 package com.example.demo6.repositories.entity;
 
+import java.util.Objects;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.ToString;
 
-import java.util.Objects;
-
 @Data
+@Entity
+@Table(name = "cuentas")
 public class Cuenta {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String banco;
     private String sucursal;
     private String dc;
-    private String numeroCuenta;
-    private Double saldoActual;
 
+    @Column(name = "numerocuenta")
+    private String numeroCuenta;
+
+    @Column(name = "saldoactual")
+    private float saldoActual;
+
+    @ManyToOne
+    @JoinColumn(name = "idcliente")
     @ToString.Exclude
     private Cliente cliente;
 
