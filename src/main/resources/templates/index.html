@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${titulo}">Inicio</title>
+</head>
+<body>
+    <h1 th:text="${titulo}">Gestión integral</h1>
+    <h2 th:text="${nombreAsignatura}">Servidor</h2>
+    <br>
+    <a th:href="@{/clientes}">Mantenimiento de clientes</a>
+</body>
+</html>
